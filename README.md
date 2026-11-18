@@ -2,7 +2,7 @@
 
 ![FLAG-AI BACKGROUND](/img/background.png)
 
-Game chiến thuật đồng đội **1v1 → 5v5** chạy trên trình duyệt (điện thoại hoặc máy tính). Hai đội **Xanh** và **Đỏ** tranh nhau các lá cờ ghi đáp án A/B/C/D của một câu hỏi, rồi mang về căn cứ của mình để cắm. Hết giờ mới chấm: cờ nằm ở căn cứ đội nào thì đội đó được cộng hoặc trừ điểm.
+Game chiến thuật đồng đội **1v1 → 7v7** chạy trên trình duyệt (điện thoại hoặc máy tính). Hai đội **Xanh** và **Đỏ** tranh nhau các lá cờ ghi đáp án A/B/C/D của một câu hỏi, rồi mang về căn cứ của mình để cắm. Hết giờ mới chấm: cờ nằm ở căn cứ đội nào thì đội đó được cộng hoặc trừ điểm.
 
 Có ba chế độ phòng: **PvP** (hai đội người chơi), **PvE** (đội Xanh là người, đội Đỏ do máy điều khiển với số bot bằng số người đội Xanh) và **EvE** (demo: cả hai đội đều là bot, mọi người chỉ xem). Bot trong PvE **biết đáp án**: chỉ đi lấy hoặc cướp lá cờ đúng (lỡ nhặt nhầm cờ sai thì tự thả), rồi về cắm và ở lại giữ căn cứ. Khi địch cắm đúng lá cờ đáp án, cả đội bot đi men rìa bản đồ sang tập kết ngoài căn cứ địch, nhử và bắn hạ hiệp sĩ canh, rồi một bot cướp cờ còn các bot khác đứng quanh yểm trợ. Bot còn hộ tống đồng đội đang vác cờ, chạy tới bắn giúp đồng đội đang giao tranh và chặn địch xâm nhập căn cứ. Người vào sau khi phòng đầy có thể **xem trận** với tư cách khán giả.
 
@@ -10,7 +10,7 @@ Có ba chế độ phòng: **PvP** (hai đội người chơi), **PvE** (đội 
 
 Dùng để trình diễn game mà không cần người chơi. Khi tạo phòng, chọn **Chế độ: EvE**:
 
-- Chọn số bot mỗi đội (1v1 → 5v5) và số round như phòng thường. Khi chủ phòng bấm **Bắt đầu**, máy tự lập đủ bot cho **cả hai đội** (tên ngẫu nhiên, không trùng).
+- Chọn số bot mỗi đội (1v1 → 7v7) và số round như phòng thường. Khi chủ phòng bấm **Bắt đầu**, máy tự lập đủ bot cho **cả hai đội** (tên ngẫu nhiên, không trùng).
 - **Mọi người vào phòng, kể cả chủ phòng 👑, đều là khán giả.** Chủ phòng vẫn là người duy nhất bấm Bắt đầu và Tạm dừng. Không ai đổi sang đội Xanh/Đỏ được.
 - Hai đội bot đều **biết đáp án** như bot của PvE, nên trận nào cũng là cuộc đua cướp cờ đúng giữa hai đội máy. Khán giả xem toàn bản đồ hoặc bấm tên một bot để theo sát (phím `←/→`, `V` về toàn map).
 - Hết trận phòng về sảnh, chủ phòng bấm Bắt đầu để chạy trận demo mới. Khi người xem cuối cùng rời đi thì phòng tự đóng.
@@ -158,7 +158,7 @@ Hằng số ở `main.py`: `MET_R`, `MET_T`, `MET_DMG` (thiên thạch); chiêu 
 - **Map ban đêm 🌙 (khó):** chủ phòng chọn ở mục Bản đồ trong Cài đặt phòng (chỉ đổi được ở phòng chờ). Màn hình tối, chỉ sáng quanh đồng đội, căn cứ và cờ đã cắm. Có `ZOMBIE_COUNT` zombie (mặc định 16, rải đối xứng) lang thang và đuổi người ở gần. **Khi có đội cắm cờ, cả bầy xông về nhà đội đó** (đi vòng tường, chỉ dừng đánh người trong tầm gần), bảng tin báo và đội bị tấn công thấy chữ "ZOMBIE TẤN CÔNG!". Zombie 5 máu, hạ được cho điểm và EXP, hồi sinh sau 30 giây. Bản đồ dùng cùng địa hình với ban ngày.
 - Chủ phòng 👑 là người duy nhất bấm Bắt đầu và Tạm dừng.
 - **Phòng chờ:** ai cũng đổi được **tên** (mục ✏️, bấm *Áp dụng tên mới*) và chọn **nhân vật** ngay trong phòng chờ. Chủ phòng 👑 có thêm mục **⚙️ Cài đặt phòng** và các nút cạnh tên từng người:
-  - **Đổi chế độ 1v1 … 5v5** và số round, miễn là không đội nào đang đông hơn cỡ mới (nếu không sẽ báo lỗi và giữ nguyên).
+  - **Đổi chế độ 1v1 … 7v7** và số round, miễn là không đội nào đang đông hơn cỡ mới (nếu không sẽ báo lỗi và giữ nguyên).
   - **Giữ ghế chủ phòng:** chủ phòng đóng trang / rớt mạng ở phòng chờ vẫn được giữ ghế `HOST_KEEP_SECONDS` giây (mặc định 120). Mở lại game bằng đúng trình duyệt đó là nhận lại phòng; hết hạn thì quyền chủ phòng chuyển cho người kế tiếp.
   - **Nhường chủ phòng** (👑) và **Kick** (✖): người bị kick không vào lại được phòng đó bằng trình duyệt cũ. Kick giữa trận thì nhân vật do bot chơi tiếp.
   - **Tự động bắt đầu:** khi cả hai đội đủ người (PvE: đội Xanh đủ) và không ai đang mất kết nối, phòng đếm ngược `AUTO_START_SECONDS` giây (mặc định 5) rồi vào trận; thiếu người lại thì huỷ đếm. Sau mỗi trận chờ thêm `AUTO_START_AFTER_SECONDS` giây (mặc định 20) để kịp xem kết quả. Chủ phòng vẫn bấm Bắt đầu thủ công được.
@@ -270,3 +270,12 @@ python main.py       # máy chủ dev
 Mở `http://127.0.0.1:8889/`. Với `HOST=0.0.0.0`, máy khác cùng Wi-Fi mở địa chỉ `http://<IP máy>:8889/` (máy chủ in sẵn địa chỉ này khi khởi động). Muốn chơi từ ngoài mạng, đặt `TUNNEL=true`, máy chủ sẽ tự tải và chạy `cloudflared`.
 
 Các phần như chém, đẩy lùi, hiệp sĩ và thần giữ cờ đều do máy chủ quyết định, nên **phải chạy lại máy chủ sau khi cập nhật `main.py`**, và nhớ tăng `version` trong `version.json` để các tab cũ tải lại bản mới.
+
+
+## Ghép trận, người online, chat riêng và lời mời (v3.10)
+
+- **Đấu 6v6 và 7v7:** chọn khi tạo phòng hoặc đổi trong cài đặt phòng (phòng chờ). Cỡ phòng từ 1v1 đến 7v7.
+- **Ghép trận tự động chỉ còn 5v5:** không còn ô chọn 1v1, 2v2... Máy chủ bỏ qua mọi cỡ khác do client gửi lên.
+- **👥 Danh sách người online:** nút ở góc trên bên trái (sảnh và phòng chờ) mở danh sách mọi người đang online kèm trạng thái (ở sảnh, đang ghép trận, trong phòng, đang đánh, đang xem). Bấm 💬 để nhắn tin riêng; tin chưa đọc hiện số đỏ. Tin nhắn riêng không được lưu trên máy chủ.
+- **✉️ Mời vào phòng:** chủ phòng (đang ở phòng chờ, phòng không khóa) bấm **Mời** cạnh tên một người online. Người đó thấy hộp thoại "X đang mời bạn vào phòng Y" kèm mã phòng, cỡ trận, số round, số người, bản đồ; bấm **Vào phòng** hoặc **Từ chối** (chủ phòng được báo khi bị từ chối). Lời mời hết hạn sau 2 phút; người được mời vào phòng có mật khẩu không cần nhập mật khẩu. Không mời được người đang giữa trận.
+- Sự kiện Socket.IO mới: `nick`, `dm`, `invite`, `inv_no` (client gửi); `uid`, `online`, `dm`, `invited`, `invsent`, `inv_no` (máy chủ gửi). Phiên bản nâng lên v3.10 (version 30) nên client cũ phải tải lại trang.

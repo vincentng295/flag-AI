@@ -109,7 +109,22 @@ h1{margin:6px 0 10px;text-align:center;font-size:26px}h2{margin:0 0 8px;font-siz
 #gate .ph{font-size:64px;display:inline-block;animation:gr 2.4s ease-in-out infinite}
 @keyframes gr{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){body:not(.ing) #gate{display:grid}}
-</style></head><body>
+</style><style id="onstyle">
+#onb{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:30;height:42px;padding:0 12px;font-size:16px;display:flex;align-items:center;gap:4px}
+#onb i{font-style:normal;background:#ff5a5f;color:#fff;border-radius:10px;padding:0 6px;font-size:12px;line-height:18px;margin-left:2px}
+body.ing #onb{display:none}
+#onc0{max-height:88vh;overflow:auto;touch-action:pan-y}
+#onlist{max-height:60vh;overflow:auto;touch-action:pan-y}
+#onlist .room .nm{white-space:normal}
+#onlog{height:34vh;min-height:110px;overflow:auto;touch-action:pan-y;border:2px solid var(--ink);border-radius:12px;background:#f1f8ff;padding:6px;margin:6px 0}
+#onlog .m{margin:3px 0;display:flex}#onlog .m.me{justify-content:flex-end}
+#onlog .m span{max-width:80%;padding:4px 9px;border-radius:12px;background:#fff;border:2px solid var(--ink);word-break:break-word;font-size:14px;-webkit-user-select:text;user-select:text}
+#onlog .m.me span{background:#d8f5e3}
+#onct{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#onlist .bd{background:#ff5a5f;color:#fff;border-radius:9px;padding:0 5px;font-size:11px;margin-left:3px}
+#invc .rin{border:2px solid var(--ink);border-radius:12px;background:#f1f8ff;padding:6px 10px;margin:8px 0;font-size:14px;text-align:left}
+</style>
+</head><body>
 <div id="boot"><div class="card"><h1>🚩 Cướp Cờ Đáp Án AI</h1><small>Đấu trường học sinh</small><div class="sp"></div><small id="bootmsg">Đang tải trò chơi...</small></div></div>
 <script>
 /* Màn hình chờ khi mới vào trang: ẩn đi khi đã tải xong hình nền và kết nối máy chủ (tối đa 10 giây) */
@@ -131,9 +146,9 @@ h1{margin:6px 0 10px;text-align:center;font-size:26px}h2{margin:0 0 8px;font-siz
    <div class="card" id="ccard"><h2>Nhân vật</h2><div id="chars"></div><small id="chinfo"></small>
     <details><summary>ℹ️ Hướng dẫn điều khiển</summary>Trong trận: nút 1/2/3 (hoặc phím 1/2/3) = 🔫 súng bong bóng / 🗡️ kiếm / 🚀 súng tên lửa (nhặt trên bản đồ). Khi cầm kiếm: giữ và kéo nút 🛡️ để chọn hướng đỡ. Kiếm có aimlock: địch trong khoảng ~130 px thì khi chém nhân vật tự quay mặt và lao vào đánh.</details></div>
    <div class="card"><h2>⚡ Ghép trận tự động</h2>
-    <div class="row" id="qidle"><select id="qsize"><option value="1">1 vs 1</option><option value="2" selected>2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option></select><button class="btn pri" id="bq">Tìm trận</button></div>
+    <div class="row" id="qidle"><b>⚔️ 5 vs 5</b><button class="btn pri" id="bq">Tìm trận</button></div>
     <div class="row hide" id="qwait"><span id="qtxt">Đang tìm trận...</span><button class="btn dng" id="bqc">Huỷ</button></div>
-    <small>Tự ghép đủ người rồi vào trận ngay (3 round).</small></div>
+    <small>Chỉ ghép trận 5 vs 5: tự ghép đủ người rồi vào trận ngay (3 round). Muốn đấu cỡ khác (1v1 … 7v7) hãy tạo phòng.</small></div>
   </section>
   <section class="gl">
    <div class="card tch"><img src="/img/hakuma.png" alt="Thầy Hakuma" onerror="this.style.display='none'">
@@ -159,7 +174,7 @@ h1{margin:6px 0 10px;text-align:center;font-size:26px}h2{margin:0 0 8px;font-siz
   <label>Tên phòng</label><input id="rname" maxlength="24" placeholder="Tên phòng">
   <label>Mật khẩu</label><input id="rpw" maxlength="20" placeholder="Có thể bỏ trống">
   <label>Chế độ</label><select id="rmode"><option value="pvp">PvP - đấu với người</option><option value="pve">PvE - đấu với máy (bot)</option><option value="eve">EvE - máy đấu máy (demo, chỉ xem)</option></select>
-  <div class="row"><div><label>Số người mỗi đội</label><select id="rsize"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5" selected>5 vs 5</option></select></div>
+  <div class="row"><div><label>Số người mỗi đội</label><select id="rsize"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5" selected>5 vs 5</option><option value="6">6 vs 6</option><option value="7">7 vs 7</option></select></div>
   <div><label>Số round</label><select id="rrounds"><option value="1">1 round</option><option value="3" selected>3 round</option><option value="5">5 round</option></select></div></div>
   <div class="row" style="margin-top:12px"><button class="btn" id="bmcancel">Huỷ</button><button class="btn pri" id="bcreate">Tạo phòng</button></div></div></div>
 
@@ -169,7 +184,7 @@ h1{margin:6px 0 10px;text-align:center;font-size:26px}h2{margin:0 0 8px;font-siz
   <div class="tm" id="tsp" style="margin-top:10px;min-height:0"><b>👁 Ghế khán giả</b> <small>(chỉ xem, không chơi)</small><div id="t2"></div></div>
   <details id="rme" style="margin-top:10px"><summary><b>✏️ Đổi tên / chọn nhân vật của tôi</b></summary><div id="rslot"></div><div class="row"><button class="btn pri" id="brn">Áp dụng tên mới</button></div></details>
   <div class="cfg" id="rcfg"><b>⚙️ Cài đặt phòng</b> <small id="rcn"></small>
-   <div class="row"><div><label for="csize">Số người mỗi đội</label><select id="csize"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option></select></div>
+   <div class="row"><div><label for="csize">Số người mỗi đội</label><select id="csize"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option><option value="6">6 vs 6</option><option value="7">7 vs 7</option></select></div>
    <div><label for="cmap">Bản đồ</label><select id="cmap"><option value="day">☀️ Ban ngày</option><option value="night">🌙 Ban đêm (khó)</option><option value="space">🌌 Ngoài vũ trụ</option></select></div>
    <div><label for="crounds">Số round</label><select id="crounds"><option value="1">1 round</option><option value="3">3 round</option><option value="5">5 round</option></select></div></div>
    <label class="ck"><input type="checkbox" id="clock"> 🚫 Khóa phòng (không ai vào được nữa)</label>
@@ -196,6 +211,13 @@ h1{margin:6px 0 10px;text-align:center;font-size:26px}h2{margin:0 0 8px;font-siz
 <div class="shell">
 <div id="rj" class="mdl hide"><div class="card" style="max-width:380px;text-align:center"><h2>🔄 Đang kết nối lại trận đấu...</h2><small>Bạn vừa thoát khỏi trận. Đang quay lại trận cũ.</small><div class="row" style="margin-top:12px;justify-content:center"><button class="btn dng" id="brjc">Huỷ kết nối lại</button></div></div></div>
 <div id="toast" class="hide"></div>
+<button class="btn" id="onb" title="Người đang online">👥 <span id="onn">0</span><i id="onu" class="hide"></i></button>
+<div id="onp" class="mdl hide"><div class="card" id="onc0" style="max-width:440px">
+ <div id="onl"><div class="row"><h2 style="margin:0">👥 Đang online</h2><button class="btn mini" id="onx" title="Đóng">✖</button></div><div id="onlist"></div></div>
+ <div id="onc" class="hide"><div class="row"><button class="btn mini" id="onback" title="Quay lại danh sách">←</button><b id="onct"></b><button class="btn mini pri" id="onci">✉️ Mời vào phòng</button></div>
+  <div id="onlog"></div><div class="row"><input id="oni" maxlength="120" placeholder="Nhắn tin..." autocomplete="off"><button class="btn pri" id="ons">Gửi</button></div></div>
+</div></div>
+<div id="invm" class="mdl hide" style="z-index:42"><div class="card" style="max-width:380px;text-align:center" id="invc"></div></div>
 </div>
 
 <script>
@@ -203,8 +225,9 @@ const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&
 const FC=['#ff9f1c','#9b5de5','#06b6a4','#e6c200'], TC=['#2d7ff9','#ff5a5f'], TN=['Xanh','Đỏ'], L='ABCD';
 let sock,pid=0,room=null,M=null,NIGHT=false,SPACE=false,NC=null,NX=null,names={},S=null,inGame=false,TER=null,TOP=null,MMB=null,lastTick=-1,lastPh='';
 const disp={};
+let ME_U='',ON=[],DMS={},DMOPEN='',INVQ=[];
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),3200)}
-function show(id){document.body.classList.toggle('ing',id==='game');if(id!=='game')$('#autob').classList.add('hide');if(typeof lobbyMusic==='function')lobbyMusic(id!=='game');for(const s of ['lobby','roomscr','game'])$('#'+s).classList.toggle('hide',s!==id);
+function show(id){document.body.classList.toggle('ing',id==='game');if(id!=='game')$('#autob').classList.add('hide');if(typeof lobbyMusic==='function')lobbyMusic(id!=='game');for(const s of ['lobby','roomscr','game'])$('#'+s).classList.toggle('hide',s!==id);if(id==='game'){closeOn();$('#invm').classList.add('hide')}else showInv();
  if(id==='roomscr'){const sl=$('#rslot');if($('#ncard').parentElement!==sl)sl.append($('#ncard'),$('#ccard'))}else if(id==='lobby'){const h=$('#lobby .gl');if($('#ncard').parentElement!==h){h.prepend($('#ccard'));h.prepend($('#ncard'))}}}
 $('#nick').value=localStorage.nick||'';$('#nick').oninput=e=>localStorage.nick=e.target.value;
 const nick=()=>$('#nick').value.trim()||'Người chơi';
@@ -267,21 +290,36 @@ function tryRejoin(){let c='';try{c=localStorage.lastRoom||''}catch(e){}if(!c||!
 function rjCancel(){rjDone();clearLast();rjIgnore=true;setTimeout(()=>{rjIgnore=false},4000);if(sock)sock.emit('leave')}
 function init(){fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({})).then(v=>start(v||{}))}
 function start(V){
- const srv=new URLSearchParams(location.search).get('server'),opt={auth:{version:V.version,tok:getTok()}};opt.transports=['websocket','polling'];sock=srv?io(srv,opt):io(opt);
+ const srv=new URLSearchParams(location.search).get('server'),opt={auth:{version:V.version,tok:getTok(),nick:nick()}};opt.transports=['websocket','polling'];sock=srv?io(srv,opt):io(opt);
  $('#ver').textContent=V.versionName||'';
  sock.on('connect_error',e=>{bootMark('net');const d=e&&e.data;if(d&&d.code==='version'){const b=$('#verr');b.innerHTML=`⚠️ Phiên bản không khớp: bạn đang dùng <b>${esc(V.versionName||'?')}</b>, máy chủ chạy <b>${esc(d.server)}</b>. Hãy tải lại trang (Ctrl+F5) để cập nhật.`;b.classList.remove('hide');sock.disconnect()}});
- sock.on('connect',()=>{bootMark('net');$('#verr').classList.add('hide');sock.emit('char',{g:MYG});tryRejoin()});
+ sock.on('connect',()=>{bootMark('net');$('#verr').classList.add('hide');sock.emit('char',{g:MYG});sock.emit('nick',{nick:nick()});tryRejoin()});
  sock.on('rejoined',rjDone);sock.on('rejoin_fail',m=>{rjDone();clearLast();toast(m)});
  sock.on('chat',chAdd);
+ sock.on('uid',d=>{ME_U=d.u});sock.on('online',l=>{ON=l||[];renderOn()});
+ sock.on('dm',d=>{const c=DMS[d.u]||(DMS[d.u]={n:d.n,log:[],unread:0});c.n=d.n;c.log.push({me:!!d.mine,m:d.m});if(c.log.length>100)c.log.shift();
+  if(!d.mine){const open=!$('#onp').classList.contains('hide')&&DMOPEN===d.u;if(!open){c.unread++;if(!inGame){toast('💬 '+d.n+': '+d.m);sfx('ui')}}}
+  renderOn();if(DMOPEN===d.u)renderChat()});
+ sock.on('invsent',d=>toast('✉️ Đã gửi lời mời cho '+d.n));sock.on('inv_no',d=>toast('😕 '+d.n+' đã từ chối lời mời.'));
+ sock.on('invited',d=>{INVQ=INVQ.filter(i=>i.room.code!==d.room.code);INVQ.push({u:d.u,n:d.n,room:d.room,exp:Date.now()+(d.ttl||120)*1000});if(!inGame)sfx('ui');showInv()});
+ setInterval(()=>{if(!INVQ.length)return;const n=INVQ.length;INVQ=INVQ.filter(i=>i.exp>Date.now());if(INVQ.length!==n)showInv()},1000);
  sock.on('auto',d=>{$('#autob').classList.toggle('hide',!d.on);if(d.on)toast('🤖 Bạn đứng yên quá lâu nên bot đang chơi thay. Hãy di chuyển hoặc bắn để điều khiển lại!')});
  sock.on('kicked',()=>{leaveGameUI();room=null;show('lobby');toast('Trận này đã được mở ở thiết bị/tab khác.')});
  $('#brjc').onclick=rjCancel;
+ $('#onb').onclick=openOn;$('#onx').onclick=closeOn;$('#onp').onclick=e=>{if(e.target.id==='onp')closeOn()};
+ $('#onback').onclick=()=>{DMOPEN='';renderOn()};$('#ons').onclick=sendDm;$('#oni').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendDm()}};
+ $('#onci').onclick=()=>{if(DMOPEN)sock.emit('invite',{to:DMOPEN})};
+ $('#onlist').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const u=b.dataset.u;if(b.dataset.a==='dm'){openDm(u)}else if(b.dataset.a==='inv')sock.emit('invite',{to:u})};
+ $('#invc').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||!INVQ.length)return;const iv=INVQ[0];
+  if(b.dataset.a==='yes'){INVQ=INVQ.filter(i=>i.room.code!==iv.room.code);$('#invm').classList.add('hide');sock.emit('join',{code:iv.room.code,pw:'',nick:nick()})}
+  else{INVQ.shift();sock.emit('inv_no',{u:iv.u,code:iv.room.code});showInv()}};
+ $('#nick').addEventListener('change',()=>sock.emit('nick',{nick:nick()}));
  sock.on('err',toast);sock.on('me',d=>pid=d.pid);sock.on('roamed',d=>{roam=!!d.on;RM=roam?{x:d.x,y:d.y,f:1,m:0}:null;if(roam)spF=0});sock.on('rfix',d=>{if(RM){RM.x=d.x;RM.y=d.y}});
  sock.on('rooms',list=>{const el=$('#rooms');
   el.innerHTML=list.length?list.map(r=>`<div class="room"><div class="nm">${r.locked?'🚫 ':''}${r.pw?'🔒 ':''}${r.pve?'<span class="tag">PvE</span>':''}${r.eve?'<span class="tag">EvE</span>':''}${r.night?'<span class="tag">🌙</span>':''}${r.space?'<span class="tag">🌌</span>':''}${esc(r.name)}<br><small>#${r.code} · ${r.size}v${r.size} · ${r.eve?'🤖 máy đấu máy':r.n+'/'+r.max}${r.ns?` · 👁${r.ns}`:''} · ${r.rounds} round${r.state!=='lobby'?' · đang chơi':''}</small></div>
    <button class="btn pri" data-c="${r.code}" data-p="${r.pw?1:0}" ${r.locked?'disabled title="Phòng đã khóa"':r.state!=='lobby'&&r.late?'title="Phòng cho vào chơi giữa trận"':r.state!=='lobby'||r.n>=r.max?'title="Vào ghế khán giả"':''}>${r.locked?'🚫 Khóa':r.state!=='lobby'&&r.late?'⚔️ Vào chơi':r.state!=='lobby'||r.n>=r.max?'👁 Xem':'Vào'}</button></div>`).join(''):'<small>Chưa có phòng nào. Hãy tạo phòng!</small>';
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{let pw='';if(b.dataset.p==='1'){pw=prompt('Nhập mật khẩu phòng:');if(pw===null)return}sock.emit('join',{code:b.dataset.c,pw,nick:nick()})})});
- sock.on('room',r=>{if(rjIgnore)return;room=r;closeModal();qReset();if(!inGame){if(r.state==='lobby'){try{if(r.host===pid)localStorage.lastRoom=r.code;else clearLast()}catch(e){}}if(!window.endUp){show('roomscr');drawRoom()}}else updPause()});
+ sock.on('room',r=>{if(rjIgnore)return;room=r;closeModal();if(onOpen())renderOn();qReset();if(!inGame){if(r.state==='lobby'){try{if(r.host===pid)localStorage.lastRoom=r.code;else clearLast()}catch(e){}}if(!window.endUp){show('roomscr');drawRoom()}}else updPause()});
  sock.on('kicked_out',()=>{clearLast();rjIgnore=false;room=null;qReset();leaveGameUI();show('lobby');toast('Bạn đã bị chủ phòng mời ra khỏi phòng.')});
  sock.on('ros',l=>{names={};l.forEach(p=>names[p.pid]=p)});
  sock.on('left',()=>{window.endUp=false;rjIgnore=false;clearLast();room=null;qReset();leaveGameUI();show('lobby')});
@@ -326,7 +364,7 @@ function start(V){
   $('#ov').classList.remove('hide');$('#bback').onclick=()=>{window.endUp=false;$('#ov').classList.add('hide');show('roomscr');if(room)drawRoom()}});
  $('#bcreate').onclick=()=>{sock.emit('create',{nick:nick(),name:$('#rname').value,pw:$('#rpw').value,size:$('#rsize').value,rounds:$('#rrounds').value,pve:$('#rmode').value==='pve',eve:$('#rmode').value==='eve'});closeModal()};
  $('#bopen').onclick=()=>$('#modal').classList.remove('hide');$('#bmcancel').onclick=closeModal;$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
- $('#bq').onclick=()=>{sock.emit('queue',{nick:nick(),size:$('#qsize').value});$('#qidle').classList.add('hide');$('#qwait').classList.remove('hide');$('#qtxt').textContent='Đang tìm trận...'};
+ $('#bq').onclick=()=>{sock.emit('queue',{nick:nick()});$('#qidle').classList.add('hide');$('#qwait').classList.remove('hide');$('#qtxt').textContent='Đang tìm trận...'};
  $('#bqc').onclick=()=>{sock.emit('unqueue');qReset()};
  sock.on('qs',d=>{$('#qidle').classList.add('hide');$('#qwait').classList.remove('hide');$('#qtxt').textContent=`Đang tìm trận ${d.size}v${d.size}... ${d.n}/${d.need}`});
  for(const t of [0,1,2])$('#bs'+t).onclick=()=>sock.emit('seat',t);
@@ -338,6 +376,27 @@ function start(V){
  requestAnimationFrame(frame);
 }
 function closeModal(){$('#modal').classList.add('hide')}
+const ST={l:'🏠 ở sảnh',q:'⚡ đang ghép trận',r:'🚪 trong phòng',g:'⚔️ đang đánh',s:'👁 đang xem'};
+const canInv=()=>!!(room&&room.host===pid&&room.state==='lobby'&&!inGame&&!room.locked);
+const onOpen=()=>!$('#onp').classList.contains('hide');
+function openOn(){DMOPEN='';$('#onp').classList.remove('hide');renderOn()}
+function closeOn(){$('#onp').classList.add('hide');DMOPEN=''}
+function openDm(u){DMOPEN=u;const c=DMS[u];if(c)c.unread=0;renderOn();setTimeout(()=>$('#oni').focus(),50)}
+function sendDm(){const i=$('#oni'),m=i.value.trim();if(m&&DMOPEN)sock.emit('dm',{to:DMOPEN,m});i.value=''}
+function renderOn(){const others=ON.filter(x=>x.u!==ME_U).sort((a,b)=>a.n.localeCompare(b.n));let un=0;for(const k in DMS)un+=DMS[k].unread|0;
+ $('#onn').textContent=others.length;const bu=$('#onu');bu.textContent=un;bu.classList.toggle('hide',!un);
+ if(!onOpen())return;$('#onl').classList.toggle('hide',!!DMOPEN);$('#onc').classList.toggle('hide',!DMOPEN);
+ if(DMOPEN){renderChat();return}
+ const ci=canInv();$('#onlist').innerHTML=others.length?others.map(x=>{const c=DMS[x.u],ub=c&&c.unread?`<span class="bd">${c.unread}</span>`:'';
+  return `<div class="room"><div class="nm"><b>${esc(x.n)}</b><br><small>${ST[x.s]||''}${x.rn?' · '+esc(x.rn):''}</small></div><button class="btn mini" data-a="dm" data-u="${x.u}" title="Nhắn tin">💬${ub}</button>${ci&&x.s!=='g'?`<button class="btn mini pri" data-a="inv" data-u="${x.u}" title="Mời vào phòng của bạn">✉️ Mời</button>`:''}</div>`}).join(''):'<small>Chưa có ai khác đang online.</small>'}
+function renderChat(){const c=DMS[DMOPEN]||{n:'',log:[]},u=ON.find(x=>x.u===DMOPEN);if(c.unread)c.unread=0;
+ $('#onct').textContent=(u?u.n:c.n)+(u?'':' (đã offline)');$('#onci').classList.toggle('hide',!(u&&canInv()&&u.s!=='g'));
+ const el=$('#onlog');el.innerHTML=c.log.length?c.log.map(x=>`<div class="m${x.me?' me':''}"><span>${esc(x.m)}</span></div>`).join(''):'<small>Hãy nhắn tin chào bạn ấy nhé!</small>';el.scrollTop=el.scrollHeight}
+function showInv(){if(onOpen())renderOn();const m=$('#invm');INVQ=INVQ.filter(i=>i.exp>Date.now());if(inGame||!INVQ.length){m.classList.add('hide');return}
+ const iv=INVQ[0],r=iv.room,tg=`${r.pve?'<span class="tag">PvE</span>':''}${r.eve?'<span class="tag">EvE</span>':''}${r.night?'<span class="tag">🌙 Ban đêm</span>':''}${r.space?'<span class="tag">🌌 Vũ trụ</span>':''}`;
+ $('#invc').innerHTML=`<h2>✉️ Lời mời vào phòng</h2><div class="big" style="font-size:17px"><b>${esc(iv.n)}</b> đang mời bạn vào phòng <b>${esc(r.name)}</b></div>
+  <div class="rin">${tg}<div>#${esc(r.code)} · Chế độ <b>${r.size}v${r.size}</b> · ${r.rounds} round</div><div>${r.eve?'🤖 Máy đấu máy (chỉ xem)':`👥 ${r.n}/${r.max} người chơi`}${r.ns?` · 👁 ${r.ns} khán giả`:''}</div>${r.pw?'<div>🔒 Phòng có mật khẩu (bạn được mời nên không cần nhập)</div>':''}${!r.eve&&r.n>=r.max?'<div>⚠️ Phòng đã đủ người chơi, bạn sẽ vào ghế khán giả.</div>':''}${INVQ.length>1?`<div><small>Còn ${INVQ.length-1} lời mời khác</small></div>`:''}</div>
+  <div class="row" style="justify-content:center"><button class="btn dng" data-a="no">Từ chối</button><button class="btn pri" data-a="yes">Vào phòng</button></div>`;m.classList.remove('hide')}
 function qReset(){$('#qidle').classList.remove('hide');$('#qwait').classList.add('hide')}
 function plRow(p,t,r){const me=p.pid===pid;let h=`${me?'⭐ ':''}${esc(p.nick)}${p.pid===r.host?' 👑':''}${p.aw?' <small>💤 mất kết nối</small>':''}`;
  if(r.host===pid&&!me){const b=(a,x,ti,tx)=>`<button class="btn mini" data-a="${a}" data-p="${p.pid}"${x!=null?` data-t="${x}"`:''} title="${ti}">${tx}</button>`;let c='';

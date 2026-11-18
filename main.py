@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Cướp Cờ Đáp Án AI - máy chủ game chiến thuật 1v1 .. 5v5 (Flask + Flask-SocketIO).
+Cướp Cờ Đáp Án AI - máy chủ game chiến thuật 1v1 .. 7v7 (Flask + Flask-SocketIO).
 
 - Server là trọng tài: di chuyển, đạn, hạ gục, cờ, cắm cờ, chấm điểm đều do server quyết định.
 - Bản đồ rộng kiểu MOBA: căn cứ 2 góc, 3 đường, sông chéo (đi chậm), rừng và bụi cỏ (núp, địch không thấy).
@@ -12,7 +12,7 @@ Cướp Cờ Đáp Án AI - máy chủ game chiến thuật 1v1 .. 5v5 (Flask + 
 Cấu hình: copy .env.example thành .env (cạnh file này). Chạy: python gunicorn.py (Gunicorn, khuyên dùng) hoặc python main.py (máy chủ dev)
 """
 import io, os, re, sys, ssl, json, math, time, random, shutil, socket, hashlib, hmac, platform, tarfile
-import threading, subprocess, urllib.request, traceback
+import threading, subprocess, urllib.request, traceback, secrets
 from flask import Flask, send_from_directory, abort, request
 from flask_socketio import SocketIO, emit, join_room, leave_room
 from socketio.exceptions import ConnectionRefusedError as RefuseConn
@@ -93,6 +93,8 @@ MAXLV = 5
 REJOIN_S = env_num("REJOIN_SECONDS", 90)  # giữ chỗ cho người chơi mất kết nối giữa trận (giây); 0 = tắt
 AFK_S = env_num("AFK_SECONDS", 60)  # đứng yên, không bấm gì quá chừng này giây giữa round thì bot chơi thay tạm thời (bấm lại là lấy lại quyền); 0 = tắt
 MAX_SPECS = env_num("MAX_SPECTATORS", 30)
+TEAM_MAX = 7     # số người tối đa mỗi đội khi tự tạo phòng (1v1 .. 7v7)
+QUEUE_SIZE = 5   # ghép trận tự động luôn là 5v5, người chơi không chọn được cỡ khác
 ROAM_SPEED = env_num("ROAM_SPEED", 220)  # khán giả "đi dạo" giữa trận (nhân vật thầy Hakuma): tốc độ đi (px/giây); 0 = tắt chế độ này
 ZOMBIE_N = max(0, env_num("ZOMBIE_COUNT", 16))  # map ban đêm: số zombie rải trên bản đồ (chia đều hai nửa đối xứng)
 AUTO_START_S = env_num("AUTO_START_SECONDS", 5)  # đếm ngược trước khi tự bắt đầu khi phòng đủ đội (giây)
@@ -427,6 +429,12 @@ def _connect(auth=None):
     if str(cv) != str(VERSION):
         raise RefuseConn({"code": "version", "server": VERSION_NAME, "version": VERSION})
     TOK[request.sid] = clean(auth.get("tok"), 40)
+    with LOCK:
+        uid = secrets.token_hex(4)
+        ONLINE[request.sid] = {"u": uid, "n": clean(auth.get("nick"), 14) or "Người chơi"}
+        UID_SID[uid] = request.sid
+        emit("uid", {"u": uid})
+        emit("online", online_list())
     emit("rooms", rooms_list())
 
 
@@ -446,6 +454,10 @@ def _char(d):
 def _disc():
     with LOCK:
         sid = request.sid
+        o = ONLINE.pop(sid, None)
+        if o:
+            UID_SID.pop(o["u"], None)
+        DM_LAST.pop(sid, None); INVITES.pop(sid, None)
         r = SID_ROOM.get(sid); p = r.players.get(sid) if r else None
         TOK.pop(sid, None); CHAT_LAST.pop(sid, None); SID_G.pop(sid, None)
         if p and not p.bot and p.tok and r.state == "playing" and REJOIN_S > 0 and not r.dead:
@@ -467,11 +479,12 @@ def on_create(d):
     nick = clean(d.get("nick"), 14) or "Người chơi"
     name = clean(d.get("name"), 24) or "Phòng của " + nick
     with LOCK:
+        set_nick(sid, nick)
         drop(sid)
         code = str(random.randint(1000, 9999))
         while code in ROOMS:
             code = str(random.randint(1000, 9999))
-        r = Room(code, name, hpw(clean(d.get("pw"), 20)), num(d.get("size"), 1, 5, 3), num(d.get("rounds"), 1, 5, 3), sid, bool(d.get("pve")), bool(d.get("eve")))
+        r = Room(code, name, hpw(clean(d.get("pw"), 20)), num(d.get("size"), 1, TEAM_MAX, 3), num(d.get("rounds"), 1, 5, 3), sid, bool(d.get("pve")), bool(d.get("eve")))
         ROOMS[code] = r
         p = add_player(r, sid, nick)
         emit("me", {"pid": p.pid}); push(r)
@@ -528,16 +541,20 @@ def on_join(d):
         r = ROOMS.get(str(d.get("code")))
         if not r:
             return emit("err", "Phòng không còn tồn tại.")
+        set_nick(sid, nick)
         tok = TOK.get(sid, "")
+        iv = INVITES.get(sid, {}).get(r.code)
+        invited = bool(iv and iv[0] > time.time() and iv[1] is r)  # chủ phòng đã mời đích danh: không cần nhập mật khẩu
         if tok and tok in r.banned:
             return emit("err", "Chủ phòng đã mời bạn ra khỏi phòng này, bạn không vào lại được.")
         if r.locked:
             return emit("err", "Phòng đã bị chủ phòng khóa, hiện không ai vào được.")
-        if r.pw and not hmac.compare_digest(r.pw, hpw(clean(d.get("pw"), 20))):
+        if r.pw and not invited and not hmac.compare_digest(r.pw, hpw(clean(d.get("pw"), 20))):
             return emit("err", "Sai mật khẩu phòng.")
         want = r.state == "playing" and r.late and not r.eve and not r.dead and not r.abort
         if not (want and late_slot(r)) and len(r.specs) >= MAX_SPECS and (r.state != "lobby" or sum(1 for q in r.players.values() if not q.bot) >= cap(r)):
             return emit("err", "Ghế khán giả đã đầy.")
+        INVITES.get(sid, {}).pop(r.code, None)
         drop(sid)
         slot = late_slot(r) if want else None  # tính SAU drop: người vừa thoát trận có thể nhận lại chính nhân vật cũ
         if slot:
@@ -695,6 +712,7 @@ def on_rename(d):
         nick = clean(d.get("nick") if isinstance(d, dict) else d, 14)
         if not nick:
             return emit("err", "Tên không được để trống.")
+        set_nick(sid, nick)
         if nick != p.nick:
             p.nick = nick; push(r)
 
@@ -732,7 +750,7 @@ def on_cfg(d):
                 if "rounds" in d:
                     r.rounds = num(d["rounds"], 1, 5, r.rounds)
                 if "size" in d:
-                    n = num(d["size"], 1, 5, r.size)
+                    n = num(d["size"], 1, TEAM_MAX, r.size)
                     top = max(sum(1 for q in r.players.values() if q.team == t and not q.bot) for t in (0, 1))
                     if n < top:
                         emit("err", f"Không đổi sang {n}v{n} được: đang có đội {top} người.")
@@ -800,7 +818,7 @@ def shuffle_teams(r):
 
 
 # ---------- ghép trận tự động ----------
-MQ = {}  # cỡ trận (1..5) -> [(sid, nick), ...] theo thứ tự vào hàng chờ
+MQ = {}  # cỡ trận (hiện chỉ có 5) -> [(sid, nick), ...] theo thứ tự vào hàng chờ
 MQT = {}  # sid -> lúc vào hàng chờ
 
 
@@ -845,9 +863,10 @@ def try_match(size, force=False):
 @sio.on("queue")
 def on_queue(d):
     d = d or {}; sid = request.sid
-    size = num(d.get("size"), 1, 5, 2)
+    size = QUEUE_SIZE  # ghép trận chỉ còn 5v5, bỏ qua mọi cỡ do client gửi
     nick = clean(d.get("nick"), 14) or "Người chơi"
     with LOCK:
+        set_nick(sid, nick)
         drop(sid)  # rời phòng/hàng chờ cũ
         MQ.setdefault(size, []).append((sid, nick))
         MQT[sid] = time.time()
@@ -1000,6 +1019,137 @@ def on_chat(d):
             for q in list(group):
                 if q.team == p.team and not q.bot and not q.away:
                     _emit_safe("chat", msg, q.sid)
+
+
+# ---------- người đang online, chat riêng, lời mời vào phòng ----------
+ONLINE = {}    # sid -> {"u": mã công khai của người chơi, "n": tên}
+UID_SID = {}   # mã công khai -> sid (client chỉ biết mã, không biết sid)
+DM_LAST = {}   # sid -> lúc gửi tin riêng gần nhất
+INVITES = {}   # sid người được mời -> {mã phòng: (hạn dùng, phòng)}
+INV_LAST = {}  # (sid chủ phòng, sid người được mời) -> lần mời gần nhất
+INV_TTL, INV_GAP, ONLINE_MAX = 120.0, 5.0, 300
+_online_sig = [""]
+
+
+def set_nick(sid, nick):
+    o = ONLINE.get(sid)
+    if o and nick:
+        o["n"] = nick
+
+
+def online_list():
+    """Danh sách người đang online kèm trạng thái: l = ở sảnh, q = đang ghép trận, r = trong phòng chờ, g = đang đánh, s = đang xem."""
+    out = []
+    for sid, o in list(ONLINE.items())[:ONLINE_MAX]:
+        r = SID_ROOM.get(sid)
+        st, rn = "l", ""
+        if sid in MQT:
+            st = "q"
+        elif r:
+            rn = r.name
+            q = r.players.get(sid)
+            st = ("g" if r.state == "playing" else "r") if q and q.team in (0, 1) else "s"
+        out.append({"u": o["u"], "n": o["n"], "s": st, "rn": rn})
+    return out
+
+
+def online_loop():
+    """Mỗi 1,5 giây: nếu danh sách online thay đổi thì gửi cho mọi người; dọn lịch sử lời mời cũ."""
+    while True:
+        sio.sleep(1.5)
+        try:
+            with LOCK:
+                lst = online_list()
+                sig = json.dumps(lst, sort_keys=True, ensure_ascii=False)
+                if sig != _online_sig[0]:
+                    _online_sig[0] = sig
+                    sio.emit("online", lst)
+                now = time.time()
+                for k in [k for k, t in INV_LAST.items() if now - t > 60]:
+                    INV_LAST.pop(k, None)
+                for sid, dd in list(INVITES.items()):
+                    for code in [c for c, v in dd.items() if v[0] < now]:
+                        dd.pop(code, None)
+                    if not dd:
+                        INVITES.pop(sid, None)
+        except Exception:
+            traceback.print_exc()
+
+
+@sio.on("nick")
+def on_nick(d):
+    nick = clean(d.get("nick") if isinstance(d, dict) else d, 14)
+    with LOCK:
+        set_nick(request.sid, nick)
+
+
+@sio.on("dm")
+def on_dm(d):
+    """Tin nhắn riêng giữa hai người đang online (không lưu trên máy chủ)."""
+    sid = request.sid
+    if not isinstance(d, dict):
+        return
+    m = " ".join(clean(d.get("m"), CHAT_MAX).split())
+    now = time.time()
+    if not m or now - DM_LAST.get(sid, 0.0) < CHAT_GAP:
+        return
+    with LOCK:
+        me = ONLINE.get(sid)
+        to = UID_SID.get(str(d.get("to")))
+        if not me:
+            return
+        if not to or to == sid or to not in ONLINE:
+            return emit("err", "Người này đã offline.")
+        DM_LAST[sid] = now
+        t = ONLINE[to]
+        ts = int(now * 1000)
+        _emit_safe("dm", {"u": me["u"], "n": me["n"], "m": m, "ts": ts}, to)
+        emit("dm", {"u": t["u"], "n": t["n"], "m": m, "ts": ts, "mine": True})
+
+
+@sio.on("invite")
+def on_invite(d):
+    """Chủ phòng (đang ở phòng chờ) mời một người đang online vào phòng; người được mời thấy lời mời kèm thông tin phòng."""
+    sid = request.sid
+    if not isinstance(d, dict):
+        return
+    now = time.time()
+    with LOCK:
+        r = host_room(sid)
+        me = ONLINE.get(sid)
+        if not r or r.state != "lobby" or not me:
+            return emit("err", "Chỉ chủ phòng đang ở phòng chờ mới mời được người khác.")
+        if r.locked:
+            return emit("err", "Phòng đang khóa, hãy mở khóa phòng trước khi mời.")
+        to = UID_SID.get(str(d.get("to")))
+        if not to or to == sid or to not in ONLINE:
+            return emit("err", "Người này không còn online.")
+        nm = ONLINE[to]["n"]
+        tr = SID_ROOM.get(to)
+        if tr is r:
+            return emit("err", f"{nm} đã ở trong phòng rồi.")
+        if tr and tr.state == "playing" and not tr.dead and to in tr.players:
+            return emit("err", f"{nm} đang trong trận, chưa mời được.")
+        if now - INV_LAST.get((sid, to), 0.0) < INV_GAP:
+            return emit("err", "Bạn vừa mời người này, đợi vài giây nhé.")
+        INV_LAST[(sid, to)] = now
+        INVITES.setdefault(to, {})[r.code] = (now + INV_TTL, r)
+        room = {k: v for k, v in info(r).items() if k not in ("teams", "specs")}
+        _emit_safe("invited", {"u": me["u"], "n": me["n"], "room": room, "ttl": int(INV_TTL)}, to)
+        emit("invsent", {"n": nm})
+
+
+@sio.on("inv_no")
+def on_inv_no(d):
+    """Người được mời từ chối: báo lại cho chủ phòng."""
+    if not isinstance(d, dict):
+        return
+    with LOCK:
+        me = ONLINE.get(request.sid)
+        host = UID_SID.get(str(d.get("u")))
+        got = INVITES.get(request.sid, {}).pop(str(d.get("code")), None)
+        if me and host and got:
+            _emit_safe("inv_no", {"n": me["n"]}, host)
 
 
 @sio.on("ult")
@@ -3170,6 +3320,7 @@ def startup_worker():
     load_questions()
     sio.start_background_task(janitor)
     sio.start_background_task(mm_loop)
+    sio.start_background_task(online_loop)
     sio.start_background_task(auto_loop)
     print(f"[*] Phiên bản game: {VERSION_NAME} (version {VERSION}) - chỉ client cùng version được kết nối")
     print(f"[*] Bản đồ {TW}x{TH} ô, {HZ} lần/giây. CORS: {ORIGINS if ORIGINS == '*' else ', '.join(ORIGINS)}")
