@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Burst 10 nhân vật</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#0a0f1d;color:#e8ecf6;font:14px system-ui,sans-serif;padding:16px}
+h1{font-size:18px;margin:0 0 4px}p{margin:0 0 14px;color:#9aa6c0}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+figure{margin:0;background:#121a30;border:1px solid #243052;border-radius:12px;overflow:hidden}
+iframe{width:100%;aspect-ratio:4/3;border:0;display:block}
+figcaption{display:flex;justify-content:space-between;padding:8px 12px;gap:8px}
+figcaption span{font-variant-numeric:tabular-nums;color:#9aa6c0}figcaption span.on{color:#ffd54a;font-weight:700}
+</style></head><body>
+<h1>Animation burst - 10 nhân vật (5 giây, bất tử)</h1>
+<p>Mỗi ô là một iframe độc lập. Nhân vật bất tử suốt 5 giây burst; trạng thái được báo qua postMessage.</p>
+<div class="g"><figure><iframe src="0-fox.html?team=0" loading="lazy" allow="autoplay" title="Bão Cáo Lửa"></iframe><figcaption><b>1. Bão Cáo Lửa</b><span id="s0">chờ…</span></figcaption></figure><figure><iframe src="1-bear.html?team=1" loading="lazy" allow="autoplay" title="Gấu Nổi Giận"></iframe><figcaption><b>2. Gấu Nổi Giận</b><span id="s1">chờ…</span></figcaption></figure><figure><iframe src="2-rabbit.html?team=0" loading="lazy" allow="autoplay" title="Ba Cú Nhảy"></iframe><figcaption><b>3. Ba Cú Nhảy</b><span id="s2">chờ…</span></figcaption></figure><figure><iframe src="3-owl.html?team=1" loading="lazy" allow="autoplay" title="Mắt Cú Soi Sáng"></iframe><figcaption><b>4. Mắt Cú Soi Sáng</b><span id="s3">chờ…</span></figcaption></figure><figure><iframe src="4-elephant.html?team=0" loading="lazy" allow="autoplay" title="Voi Giậm Đất"></iframe><figcaption><b>5. Voi Giậm Đất</b><span id="s4">chờ…</span></figcaption></figure><figure><iframe src="5-penguin.html?team=1" loading="lazy" allow="autoplay" title="Bão Tuyết"></iframe><figcaption><b>6. Bão Tuyết</b><span id="s5">chờ…</span></figcaption></figure><figure><iframe src="6-cat.html?team=0" loading="lazy" allow="autoplay" title="Ảnh Sát"></iframe><figcaption><b>7. Ảnh Sát</b><span id="s6">chờ…</span></figcaption></figure><figure><iframe src="7-tiger.html?team=1" loading="lazy" allow="autoplay" title="Hổ Gầm"></iframe><figcaption><b>8. Hổ Gầm</b><span id="s7">chờ…</span></figcaption></figure><figure><iframe src="8-frog.html?team=0" loading="lazy" allow="autoplay" title="Lưỡi Ếch Thần"></iframe><figcaption><b>9. Lưỡi Ếch Thần</b><span id="s8">chờ…</span></figcaption></figure><figure><iframe src="9-eagle.html?team=1" loading="lazy" allow="autoplay" title="Xuyên Tâm"></iframe><figcaption><b>10. Xuyên Tâm</b><span id="s9">chờ…</span></figcaption></figure></div>
+<script>
+addEventListener('message',e=>{const d=e.data;if(!d||d.src!=='flag-burst')return;const s=document.getElementById('s'+d.char);if(!s)return;
+if(d.type==='end'){s.textContent='hết bất tử';s.className=''}else{s.textContent='BẤT TỬ '+(d.left!=null?d.left.toFixed(1)+'s':'');s.className='on'}});
+</script></body></html>
