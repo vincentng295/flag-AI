@@ -1,6 +1,6 @@
 # 🚩 Cướp Cờ Đáp Án AI
 
-![FLAG-AI BACKGROUND](/img/background.png)
+![FLAG-AI BACKGROUND](/frontend/img/background.png)
 
 Game chiến thuật đồng đội **1v1 → 7v7** chạy trên trình duyệt (điện thoại hoặc máy tính). Hai đội **Xanh** và **Đỏ** tranh nhau các lá cờ ghi đáp án A/B/C/D của một câu hỏi, rồi mang về căn cứ của mình để cắm. Hết giờ mới chấm: cờ nằm ở căn cứ đội nào thì đội đó được cộng hoặc trừ điểm.
 
@@ -57,7 +57,7 @@ Mỗi người chọn một nhân vật ở sảnh (bot chọn ngẫu nhiên). N
 | 9 | 🐸 Ếch Phép Thuật | Qua sông không bị chậm |
 | 10 | 🦅 Đại Bàng Thiện Xạ | Chạy nhanh hơn 3%, qua sông chỉ chậm 15% |
 
-Chỉ số nằm ở bảng `CHARS` đầu `main.py` (máu cộng thêm, hệ số tốc độ, hệ số tốc độ khi lội sông). Client có bảng `CHS` trong `flag.html` dùng để dự đoán di chuyển, **hai bảng phải giống nhau**.
+Chỉ số nằm ở bảng `CHARS` đầu `backend/config.py` (máu cộng thêm, hệ số tốc độ, hệ số tốc độ khi lội sông). Client có bảng `CHS` trong `flag.html` dùng để dự đoán di chuyển, **hai bảng phải giống nhau**.
 
 ## Nộ và tuyệt chiêu (mới)
 
@@ -80,7 +80,7 @@ Mỗi người có **thanh Nộ 0-100**, reset mỗi round. Đầy nộ thì b�
 | 🐸 Ếch | Lưỡi Ếch Thần | Lưỡi 320 px kéo địch đầu tiên về, choáng 1s, đang vác cờ thì rơi cờ. Trượt hoặc bị khiên chặn: hoàn lại 50 nộ |
 | 🦅 Đại Bàng | Xuyên Tâm | Ngắm 0.6s (có đường đỏ báo trước), tia xuyên người tầm 700 px, 3 sát thương |
 
-Hằng số cân bằng nằm ở đầu `main.py` (`RAGE_*`, `ULT_ATK`, `HOP_*`, `SHOCK_R`, `SNOW_R`, `ROAR_R`, `FROG_L`, `EAGLE_*`); hiệu lực từng chiêu nằm trong `use_ult()`. Nhớ chạy lại máy chủ và dùng `version.json` mới (v3.6) để các tab cũ tải lại.
+Hằng số cân bằng nằm ở đầu `backend/config.py` (`RAGE_*`, `ULT_ATK`, `HOP_*`, `SHOCK_R`, `SNOW_R`, `ROAR_R`, `FROG_L`, `EAGLE_*`); hiệu lực từng chiêu nằm trong `use_ult()`. Nhớ chạy lại máy chủ và dùng `version.json` mới (v3.6) để các tab cũ tải lại.
 
 ## Map ngoài vũ trụ (mới)
 
@@ -94,7 +94,7 @@ Chọn **🌌 Ngoài vũ trụ** trong ô Bản đồ ở phòng chờ (không �
 
 **Mưa thiên thạch:** cứ 6-10 giây có một thiên thạch rơi gần một người chơi đang ở ngoài căn cứ. Vòng đỏ cảnh báo 1.3 giây, trúng mất 2 máu, **cả hai đội đều dính** (khiên không chặn được vì đòn rơi từ trên xuống). Căn cứ không bị thiên thạch tự nhiên rơi vào.
 
-Hằng số ở `main.py`: `MET_R`, `MET_T`, `MET_DMG` (thiên thạch); chiêu từng quái nằm trong `space_ability()`.
+Hằng số ở `backend/config.py`: `MET_R`, `MET_T`, `MET_DMG` (thiên thạch); chiêu từng quái nằm trong `space_ability()`.
 
 ## Quái vật, hiệp sĩ, EXP và cấp độ
 
@@ -122,7 +122,7 @@ Hằng số ở `main.py`: `MET_R`, `MET_T`, `MET_DMG` (thiên thạch); chiêu 
 | 2 | HP+2 | 2 | 3 | 80° |
 | 3 | HP+3 | 3 | 4 | 87° |
 
-  Bảng ở đầu `main.py`: `GUN_DMG`, `SWORD_DMG_UP`, `SHIELD_ARC_UP`. Bong bóng của đội đã nâng cấp to hơn một chút để dễ nhận ra.
+  Bảng ở đầu `backend/config.py`: `GUN_DMG`, `SWORD_DMG_UP`, `SHIELD_ARC_UP`. Bong bóng của đội đã nâng cấp to hơn một chút để dễ nhận ra.
 - **🎉 Kết thúc trận:** hiện lời chúc mừng đội thắng (có pháo giấy), người chơi xuất sắc nhất (điểm cao nhất) và bảng thống kê Điểm / Kill / Defeat / K/D của cả hai đội.
 
 ## Cách chơi
@@ -175,20 +175,25 @@ Cần Python 3.9 trở lên.
 pip install -r requirements.txt
 ```
 
-Các file cần nằm cùng một thư mục:
+Cấu trúc project:
 
 ```
-main.py              # máy chủ (trọng tài của game)
-gunicorn.py          # chạy máy chủ bằng Gunicorn (khuyên dùng)
-flag.html            # giao diện game
-socket_io_min.js     # thư viện Socket.IO phía trình duyệt
-question.json        # ngân hàng câu hỏi (không bị phục vụ ra web)
-version.json         # phiên bản: chỉ client cùng phiên bản mới kết nối được
-requirements.txt     # thư viện Python cần cài
-.env.example     # mẫu cấu hình
+main.py              # điểm vào (python main.py)
+gunicorn.py          # chạy bằng Gunicorn (khuyên dùng)
+backend/
+  config.py          # .env, phiên bản, hằng số cân bằng
+  state.py           # Flask, Socket.IO, phòng đang mở
+  models.py rooms.py questions.py gamemap.py matchmaking.py
+  server.py web.py   # khởi động, phục vụ frontend
+  events/            # handler Socket.IO: lobby, host, social, ingame
+  game/              # loop, match, combat, skills, monsters, bots, navigation...
+  net/               # Cloudflare Tunnel, HTTPS
+  data/question.json # ngân hàng câu hỏi (không bị phục vụ ra web)
+frontend/            # flag.html, socket_io_min.js, manifest, version.json, icon, img/
+scripts/             # download-cloudflared.py
+requirements.txt
+.env.example         # mẫu cấu hình (copy thành .env ở thư mục gốc)
 ```
-
-> `socket_io_min.js` phải đặt cạnh `main.py` vì máy chủ phục vụ file này cho trình duyệt.
 
 ## Cấu hình
 
@@ -204,7 +209,7 @@ cp .env.example .env
 | `PORT` | `8889` | Cổng web |
 | `ALLOWED_ORIGINS` | `*` | Nguồn được phép gọi, cách nhau bằng dấu phẩy |
 | `ALLOWED_HOSTS` | `*` | Chỉ nhận request có header Host khớp (hỗ trợ `*.ten-mien.com`) |
-| `QUESTION_FILE` | `./question.json` | Đường dẫn file câu hỏi |
+| `QUESTION_FILE` | `backend/data/question.json` | Đường dẫn file câu hỏi |
 | `VERSION_FILE` | `version.json` | File phiên bản |
 | `TUNNEL` | `false` | Bật Cloudflare Tunnel |
 | `TUNNEL_HOST` | | Tên miền của game (khi dùng tunnel có tài khoản) |
@@ -236,7 +241,7 @@ cp .env.example .env
 
 Nếu bật `TUNNEL` và đặt `ALLOWED_HOSTS` khác `*`, nhớ thêm `TUNNEL_HOST` vào danh sách.
 
-Cân bằng nằm ở đầu `main.py`:
+Cân bằng nằm ở đầu `backend/config.py`:
 
 - Tên lửa và nâng cấp: `RK_AMMO`, `RK_SPEED`, `RK_TURN`, `RK_SEEK`, `RK_DMG`, `RK_SPLASH`, `RK_COOL`, `GUN_DMG`, `SWORD_DMG_UP`, `SHIELD_ARC_UP`; vị trí tim và súng: `HEART_SPOTS_T`, `RK_SPOTS_T` (toạ độ ô).
 - Súng và kiếm: `BSPEED`, `COOL`, `SWORD_R`, `SWORD_COOL`, `SWORD_DMG`, `SHIELD_ARC`, `SHIELD_K`.
